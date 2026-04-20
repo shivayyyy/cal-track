@@ -7,7 +7,7 @@
     "db:generate": "pnpm --filter @repo/database db:generate",
     "prebuild": "pnpm db:generate",
     "build": "tsc",
-    "prestart": "pnpm --filter @repo/database db:migrate:deploy && npx prisma migrate deploy --schema=../../packages/database/prisma/exercise-schema.prisma",
+    "prestart": "pnpm --filter @repo/database db:push && pnpm --filter @repo/database exercises:push",
     "start": "node dist/index.js",
     "lint": "eslint src/**/*.ts"
   },
