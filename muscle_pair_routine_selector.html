@@ -1,0 +1,469 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.root{padding:1.5rem 0;font-family:var(--font-sans)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+.tier-tabs{display:flex;gap:0;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;margin-bottom:1.5rem}
+.tier-tab{flex:1;padding:11px 8px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-right:0.5px solid var(--color-border-tertiary);transition:all .15s}
+.tier-tab:last-child{border-right:none}
+.tier-tab.active{background:var(--color-text-primary);color:var(--color-background-primary)}
+.tier-tab:hover:not(.active){background:var(--color-background-secondary)}
+
+.tier-desc{font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:1.5rem;padding:12px 14px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border-left:2px solid var(--color-border-secondary);border-radius:0}
+
+.pairs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:1.5rem}
+.pair-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;cursor:pointer;background:var(--color-background-primary);transition:all .15s}
+.pair-card:hover{border-color:var(--color-border-secondary);background:var(--color-background-secondary)}
+.pair-card.selected{border:1.5px solid var(--color-text-primary);background:var(--color-background-secondary)}
+.pair-name{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.pair-muscles{font-size:11px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:8px}
+.pair-why{font-size:11px;color:var(--color-text-tertiary);line-height:1.5;border-top:0.5px solid var(--color-border-tertiary);padding-top:7px;margin-top:2px}
+.pair-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary);margin-bottom:8px}
+
+.routine-wrap{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;margin-top:1.5rem}
+.routine-hdr{padding:1rem 1.25rem;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.routine-title{font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.routine-sub{font-size:12px;color:var(--color-text-secondary);margin-bottom:10px;line-height:1.5}
+.stats-row{display:flex;gap:16px;flex-wrap:wrap}
+.stat{font-size:11px;color:var(--color-text-tertiary)}
+.stat b{color:var(--color-text-primary);font-weight:500}
+
+.section-hdr{padding:10px 16px;font-size:11px;font-weight:500;color:var(--color-text-secondary);background:var(--color-background-tertiary);border-bottom:0.5px solid var(--color-border-tertiary);letter-spacing:0.3px}
+
+.ex-row{display:grid;grid-template-columns:28px 1fr 52px 64px 52px;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);align-items:stretch}
+.ex-row:last-child{border-bottom:none}
+.ec{padding:10px 12px;font-size:12px;color:var(--color-text-secondary);display:flex;align-items:center}
+.ec.idx{justify-content:center;color:var(--color-text-tertiary);font-size:11px}
+.ec.name-cell{flex-direction:column;align-items:flex-start;gap:2px}
+.ex-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.ex-muscle{font-size:10px;color:var(--color-text-secondary)}
+.ex-note{font-size:10px;color:var(--color-text-tertiary);font-style:italic}
+.ec.center{justify-content:center;font-size:13px;color:var(--color-text-primary)}
+.ec.rest-cell{justify-content:center;font-size:11px;color:var(--color-text-tertiary)}
+.mbadge{font-size:9px;padding:1px 5px;border-radius:3px;border:0.5px solid;margin-right:4px;white-space:nowrap}
+.mb-c{border-color:var(--color-border-success);color:var(--color-text-success)}
+.mb-i{border-color:var(--color-border-tertiary);color:var(--color-text-tertiary)}
+
+.tbl-hdr{display:grid;grid-template-columns:28px 1fr 52px 64px 52px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.th{padding:7px 12px;font-size:10px;color:var(--color-text-tertiary);display:flex;align-items:center}
+.th.center{justify-content:center}
+
+.action-bar{display:flex;gap:10px;margin-top:1.5rem}
+.btn-p{flex:1;padding:11px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-text-primary);color:var(--color-background-primary);font-size:13px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.btn-p:hover{opacity:.85}
+.btn-s{padding:11px 20px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);font-size:13px;cursor:pointer}
+.btn-s:hover{background:var(--color-background-secondary)}
+
+.tip{font-size:12px;color:var(--color-text-tertiary);margin-top:8px;text-align:center}
+.hidden{display:none}
+</style>
+
+<div class="root">
+<h2 class="sr-only">Muscle pair routine selector — choose 1, 2, or 3 muscle groups per day to get a scientifically approved exercise routine</h2>
+
+<div class="tier-tabs">
+  <button class="tier-tab active" onclick="setTier(1,this)">1 muscle / day</button>
+  <button class="tier-tab" onclick="setTier(2,this)">2 muscles / day</button>
+  <button class="tier-tab" onclick="setTier(3,this)">3 muscles / day</button>
+</div>
+
+<div id="tier-desc" class="tier-desc"></div>
+
+<p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Select a routine below</p>
+<div class="pairs-grid" id="pairs-grid"></div>
+
+<div id="routine-wrap" class="routine-wrap hidden"></div>
+
+<div id="action-bar" class="action-bar hidden">
+  <button class="btn-s" onclick="clearSel()">Clear</button>
+  <button class="btn-p" onclick="exportRoutine()">Build full week with this routine ↗</button>
+</div>
+<div id="tip" class="tip hidden"></div>
+</div>
+
+<script>
+const TIERS = {
+  1: {
+    desc: "One muscle group per day — maximum volume and focus per muscle. Each session isolates a single group with 5–7 exercises hitting it from every angle. Best for: advanced hypertrophy, specialisation phases, or bringing up a lagging muscle. Requires 5–7 training days per week to hit all major groups.",
+    pairs: [
+      {
+        id:"chest_day", name:"Chest day", badge:"Bro split classic",
+        muscles:["chest"], goal:"hypertrophy",
+        why:"The original chest day. Flat → incline → decline → cables → isolation. Full pec activation from clavicular to sternal head.",
+        sets_total:22, duration:"55–70 min",
+        exercises:[
+          {n:"Barbell Bench Press - Medium Grip",s:4,r:"6–8",rest:"2 min",m:"compound",muscle:"chest",note:"Primary mass builder. 75–80% 1RM, controlled descent."},
+          {n:"Barbell Incline Bench Press - Medium Grip",s:4,r:"8–10",rest:"90s",m:"compound",muscle:"chest",note:"Upper pec. Incline 30–45°. Don't go higher — becomes shoulder dominant."},
+          {n:"Decline Barbell Bench Press",s:3,r:"10–12",rest:"90s",m:"compound",muscle:"chest",note:"Sternal head. Most lifters skip this — biggest mistake for full chest shape."},
+          {n:"Dumbbell Flyes",s:3,r:"12–15",rest:"60s",m:"isolation",muscle:"chest",note:"Stretch the pec under load. Go wide, feel the stretch at the bottom."},
+          {n:"Cable Crossover",s:3,r:"15",rest:"60s",m:"isolation",muscle:"chest",note:"High-to-low for lower pec sweep. Constant tension across full arc."},
+          {n:"Close-Grip Barbell Bench Press",s:3,r:"12",rest:"60s",m:"compound",muscle:"chest/triceps",note:"Tricep finisher — maintains chest tension for the full session pump."},
+        ]
+      },
+      {
+        id:"back_day", name:"Back day", badge:"Pull focus",
+        muscles:["lats","middle back","lower back"], goal:"hypertrophy",
+        why:"Vertical + horizontal pulls hit lats, rhomboids, traps, erectors. The back has more muscle mass than any other single area — it deserves its own day.",
+        sets_total:24, duration:"60–75 min",
+        exercises:[
+          {n:"Barbell Deadlift",s:4,r:"5",rest:"3 min",m:"compound",muscle:"lower back, hamstrings",note:"T1 lift. Nothing builds total back thickness like the deadlift."},
+          {n:"Bent Over Barbell Row",s:4,r:"8",rest:"2 min",m:"compound",muscle:"middle back, lats",note:"Overhand. Pull to lower sternum. Horizontal pull for mid-back density."},
+          {n:"Pullups",s:4,r:"8–10",rest:"2 min",m:"compound",muscle:"lats, middle back",note:"Vertical pull. Add weight if BW is easy. Full dead hang each rep."},
+          {n:"One-Arm Dumbbell Row",s:3,r:"12",rest:"90s",m:"compound",muscle:"middle back, lats",note:"Per side. Allow slight rotation — full ROM hits lats better."},
+          {n:"Elevated Cable Rows",s:3,r:"15",rest:"60s",m:"compound",muscle:"lats, middle back",note:"Mid-back finisher. Squeeze shoulder blades hard at contraction."},
+          {n:"Hyperextensions (Back Extensions)",s:3,r:"15",rest:"60s",m:"compound",muscle:"lower back",note:"Erector spinae. Hold bodyweight first; add plate when easy."},
+        ]
+      },
+      {
+        id:"legs_day", name:"Legs day", badge:"Most demanding",
+        muscles:["quadriceps","hamstrings","glutes","calves"], goal:"hypertrophy",
+        why:"Biggest muscles in the body. Quad + hamstring + glute + calf protocol. The hormonal response from heavy leg training benefits the entire body.",
+        sets_total:26, duration:"70–90 min",
+        exercises:[
+          {n:"Barbell Squat",s:5,r:"8",rest:"2 min",m:"compound",muscle:"quadriceps, glutes",note:"King of all exercises. Belt on at 80%+ 1RM. Depth: crease below knee."},
+          {n:"Romanian Deadlift",s:4,r:"10",rest:"90s",m:"compound",muscle:"hamstrings, glutes",note:"Stretch-based hamstring work. Keep spine neutral, bar close to shins."},
+          {n:"Barbell Lunge",s:3,r:"12",rest:"90s",m:"compound",muscle:"quadriceps, glutes",note:"Per leg. Long stride for glutes, shorter for quads."},
+          {n:"Barbell Hip Thrust",s:4,r:"12",rest:"90s",m:"compound",muscle:"glutes",note:"Highest glute EMG of any exercise. Full extension, 1s squeeze at top."},
+          {n:"Lying Leg Curls",s:3,r:"12–15",rest:"60s",m:"isolation",muscle:"hamstrings",note:"Plantarflex feet at bottom for extra hamstring activation."},
+          {n:"Standing Calf Raises",s:4,r:"15–20",rest:"60s",m:"isolation",muscle:"calves",note:"Full stretch at bottom. Don't bounce. Slow 2s down."},
+        ]
+      },
+      {
+        id:"shoulder_day", name:"Shoulders day", badge:"3D delts",
+        muscles:["shoulders"], goal:"hypertrophy",
+        why:"Anterior + lateral + posterior deltoid all need separate stimulus. Pressing alone only builds front delts — this routine hits all three heads for 3D shoulder development.",
+        sets_total:22, duration:"55–65 min",
+        exercises:[
+          {n:"Barbell Shoulder Press",s:4,r:"6–8",rest:"2 min",m:"compound",muscle:"shoulders, triceps",note:"T1 shoulder compound. Standing OHP builds overhead strength and core stability."},
+          {n:"Arnold Dumbbell Press",s:3,r:"10",rest:"90s",m:"compound",muscle:"shoulders",note:"Rotation recruits anterior and lateral head. Slow the rotation down."},
+          {n:"Seated Side Lateral Raise",s:5,r:"15–20",rest:"60s",m:"isolation",muscle:"shoulders",note:"5 sets — this is the lateral head driver. Only way to build width."},
+          {n:"Front Dumbbell Raise",s:3,r:"12",rest:"60s",m:"isolation",muscle:"shoulders",note:"Anterior delt. Use plates or DBs. Don't swing."},
+          {n:"Face Pull",s:4,r:"20",rest:"60s",m:"compound",muscle:"shoulders, middle back",note:"Posterior delt + external rotators. Never skip. Shoulder health essential."},
+          {n:"Upright Barbell Row",s:3,r:"12",rest:"60s",m:"compound",muscle:"traps, shoulders",note:"Elbows above wrists. Targets medial delt + upper traps."},
+        ]
+      },
+      {
+        id:"arms_day", name:"Arms day", badge:"Peak aesthetics",
+        muscles:["biceps","triceps","forearms"], goal:"hypertrophy",
+        why:"Biceps + triceps + forearms in one dedicated session. Arms respond well to high frequency — this gives maximum pump and metabolic stress for arm hypertrophy.",
+        sets_total:24, duration:"55–65 min",
+        exercises:[
+          {n:"Barbell Curl",s:4,r:"8–10",rest:"90s",m:"isolation",muscle:"biceps",note:"Supinate fully at top. No swing. Load the bicep at every degree of elbow flexion."},
+          {n:"EZ-Bar Skullcrusher",s:4,r:"10",rest:"90s",m:"isolation",muscle:"triceps",note:"Long head stretch. Lower behind head for maximum stretch stimulus."},
+          {n:"Preacher Curl",s:3,r:"12",rest:"60s",m:"isolation",muscle:"biceps",note:"Eliminates cheating. Targets short head. Full stretch at bottom."},
+          {n:"Dips - Triceps Version",s:3,r:"12–15",rest:"90s",m:"compound",muscle:"triceps",note:"Upright torso. Best compound tricep movement."},
+          {n:"Hammer Curls",s:3,r:"12",rest:"60s",m:"isolation",muscle:"biceps",note:"Brachialis emphasis — adds thickness under the bicep peak."},
+          {n:"Triceps Pushdown - Rope Attachment",s:3,r:"15",rest:"60s",m:"isolation",muscle:"triceps",note:"Spread rope at bottom. Lateral and medial head emphasis."},
+          {n:"Palms-Up Barbell Wrist Curl Over A Bench",s:3,r:"20",rest:"45s",m:"isolation",muscle:"forearms",note:"Wrist flexors. Often neglected. Important for grip strength."},
+        ]
+      },
+    ]
+  },
+
+  2: {
+    desc: "Two muscle groups per day — the most popular and scientifically validated split. Antagonist pairs (push/pull, agonist/antagonist) allow one muscle to rest while the other works, enabling higher total volume and shorter sessions. Pairs below are grouped by synergy — muscles that assist each other (like chest + triceps) or rest each other (like chest + back).",
+    pairs: [
+      {
+        id:"chest_tri", name:"Chest + triceps", badge:"Push synergy",
+        muscles:["chest","triceps"], goal:"hypertrophy",
+        why:"Triceps are already heavily recruited during chest pressing. Finishing with tricep isolation maximises volume without additional recovery cost.",
+        sets_total:22, duration:"55–65 min",
+        exercises:[
+          {n:"Barbell Bench Press - Medium Grip",s:4,r:"8",rest:"2 min",m:"compound",muscle:"chest",note:"Lead with chest. Triceps get warm-up volume here."},
+          {n:"Barbell Incline Bench Press - Medium Grip",s:3,r:"10",rest:"90s",m:"compound",muscle:"chest",note:"Upper chest. Triceps working as secondary mover."},
+          {n:"Dumbbell Flyes",s:3,r:"12",rest:"60s",m:"isolation",muscle:"chest",note:"Pure chest isolation. Arms stay extended — no elbow bend."},
+          {n:"Cable Crossover",s:3,r:"15",rest:"60s",m:"isolation",muscle:"chest",note:"Chest finisher. Now move to tricep focus."},
+          {n:"Close-Grip Barbell Bench Press",s:3,r:"10",rest:"90s",m:"compound",muscle:"triceps",note:"Heaviest tricep compound. Chest still partially active."},
+          {n:"EZ-Bar Skullcrusher",s:3,r:"12",rest:"60s",m:"isolation",muscle:"triceps",note:"Long head isolation. Elbows in."},
+          {n:"Triceps Pushdown - Rope Attachment",s:3,r:"15",rest:"45s",m:"isolation",muscle:"triceps",note:"Pump finisher. Spread rope at bottom."},
+        ]
+      },
+      {
+        id:"back_bi", name:"Back + biceps", badge:"Pull synergy",
+        muscles:["lats","middle back","biceps"], goal:"hypertrophy",
+        why:"Biceps are heavily recruited in all pull movements. Pairing them avoids pre-fatiguing biceps before back work, and finishes with direct bicep isolation when blood is already flowing.",
+        sets_total:24, duration:"60–70 min",
+        exercises:[
+          {n:"Pullups",s:4,r:"8–10",rest:"2 min",m:"compound",muscle:"lats, middle back",note:"Vertical pull first. Full dead hang. Drive elbows to hips."},
+          {n:"Bent Over Barbell Row",s:4,r:"8",rest:"2 min",m:"compound",muscle:"middle back, lats",note:"Horizontal pull. Overhand grip. Pull to lower sternum."},
+          {n:"One-Arm Dumbbell Row",s:3,r:"12",rest:"90s",m:"compound",muscle:"middle back",note:"Per side. Heavy. Allow slight rotation for full lat ROM."},
+          {n:"Elevated Cable Rows",s:3,r:"15",rest:"60s",m:"compound",muscle:"lats, middle back",note:"Mid-back density. Now transition to biceps."},
+          {n:"Barbell Curl",s:4,r:"10",rest:"90s",m:"isolation",muscle:"biceps",note:"Strict form. No swing. Peak contraction squeeze."},
+          {n:"Preacher Curl",s:3,r:"12",rest:"60s",m:"isolation",muscle:"biceps",note:"Eliminates cheating. Great short head pump."},
+          {n:"Hammer Curls",s:3,r:"15",rest:"45s",m:"isolation",muscle:"biceps",note:"Brachialis and brachioradialis. Arm thickness finisher."},
+        ]
+      },
+      {
+        id:"quad_ham", name:"Quads + hamstrings", badge:"Antagonist pair",
+        muscles:["quadriceps","hamstrings"], goal:"hypertrophy",
+        why:"Antagonist superset protocol — quad work (squat, leg press) and hamstring work (RDL, leg curl) alternate. Each group recovers while the other works, allowing higher volume in less time.",
+        sets_total:25, duration:"65–80 min",
+        exercises:[
+          {n:"Barbell Squat",s:5,r:"8–10",rest:"2 min",m:"compound",muscle:"quadriceps, glutes",note:"Primary quad driver. Full depth. 3s descent."},
+          {n:"Romanian Deadlift",s:4,r:"10",rest:"90s",m:"compound",muscle:"hamstrings, glutes",note:"Superset with squats when advanced. Hip hinge. Bar close to legs."},
+          {n:"Front Squat (Clean Grip)",s:3,r:"10",rest:"90s",m:"compound",muscle:"quadriceps",note:"Quad emphasis. More upright torso = more quad, less glute."},
+          {n:"Lying Leg Curls",s:4,r:"12",rest:"60s",m:"isolation",muscle:"hamstrings",note:"Hamstring isolation. Plantarflex at bottom for extra range."},
+          {n:"Barbell Walking Lunge",s:3,r:"12",rest:"90s",m:"compound",muscle:"quadriceps, glutes",note:"Per leg. Unilateral loading catches imbalances."},
+          {n:"Stiff-Legged Barbell Deadlift",s:3,r:"12",rest:"60s",m:"compound",muscle:"hamstrings, lower back",note:"Knee nearly locked. Maximum hamstring stretch. Light to moderate weight."},
+        ]
+      },
+      {
+        id:"shoulder_trap", name:"Shoulders + traps", badge:"Upper body width",
+        muscles:["shoulders","traps"], goal:"hypertrophy",
+        why:"Deltoids and trapezius work together in overhead pressing and shrugging patterns. Pairing them builds the upper body frame that makes the V-taper visible.",
+        sets_total:22, duration:"55–65 min",
+        exercises:[
+          {n:"Barbell Shoulder Press",s:4,r:"8",rest:"2 min",m:"compound",muscle:"shoulders",note:"Standing OHP. Primary overhead push. Core stability required."},
+          {n:"Seated Side Lateral Raise",s:5,r:"15–20",rest:"60s",m:"isolation",muscle:"shoulders",note:"5 sets here. Medial delt is the key to shoulder width."},
+          {n:"Arnold Dumbbell Press",s:3,r:"10",rest:"90s",m:"compound",muscle:"shoulders",note:"Rotation hits all three delt heads. Slow the supination."},
+          {n:"Barbell Shrug",s:4,r:"12",rest:"90s",m:"isolation",muscle:"traps",note:"Hold at top 1s. Full ROM — don't just roll shoulders."},
+          {n:"Face Pull",s:4,r:"20",rest:"60s",m:"compound",muscle:"shoulders, middle back",note:"Posterior delt and external rotation. Health movement, never skip."},
+          {n:"Upright Barbell Row",s:3,r:"12",rest:"60s",m:"compound",muscle:"traps, shoulders",note:"Targets medial delt and upper traps simultaneously."},
+        ]
+      },
+      {
+        id:"glute_ham", name:"Glutes + hamstrings", badge:"Posterior chain",
+        muscles:["glutes","hamstrings"], goal:"fat_loss + hypertrophy",
+        why:"The posterior chain (glutes + hamstrings) is the most undertrained area in most programs. These muscles are major movers for running, jumping, and power. Training them together maximises posterior development.",
+        sets_total:24, duration:"55–65 min",
+        exercises:[
+          {n:"Barbell Hip Thrust",s:5,r:"10–12",rest:"90s",m:"compound",muscle:"glutes",note:"Highest glute EMG. Shoulder blades on bench. Full hip extension. 1s squeeze."},
+          {n:"Romanian Deadlift",s:4,r:"10",rest:"90s",m:"compound",muscle:"hamstrings, glutes",note:"Hip hinge. Loads both glutes and hamstrings through stretch."},
+          {n:"Barbell Glute Bridge",s:3,r:"15",rest:"60s",m:"compound",muscle:"glutes",note:"Shorter ROM than hip thrust but excellent glute isolation."},
+          {n:"Lying Leg Curls",s:4,r:"12",rest:"60s",m:"isolation",muscle:"hamstrings",note:"Knee flexion hamstring work. Complements RDL hip extension work."},
+          {n:"Good Morning",s:3,r:"12",rest:"90s",m:"compound",muscle:"hamstrings, lower back",note:"Hip hinge with bar on back. Stretches entire posterior chain."},
+          {n:"Stiff-Legged Barbell Deadlift",s:3,r:"15",rest:"60s",m:"compound",muscle:"hamstrings",note:"Maximum hamstring stretch and time under tension."},
+        ]
+      },
+      {
+        id:"chest_back", name:"Chest + back", badge:"Antagonist superset",
+        muscles:["chest","lats","middle back"], goal:"hypertrophy",
+        why:"The most efficient split possible. Chest (push) and back (pull) are antagonists — supersetting them means near-zero rest time. Studies show antagonist supersets produce equal hypertrophy in half the time.",
+        sets_total:26, duration:"60–70 min",
+        exercises:[
+          {n:"Barbell Bench Press - Medium Grip",s:4,r:"8",rest:"90s",m:"compound",muscle:"chest",note:"Superset with row below. Rest 90s then repeat."},
+          {n:"Bent Over Barbell Row",s:4,r:"8",rest:"90s",m:"compound",muscle:"middle back",note:"Superset partner. Back rests while chest works and vice versa."},
+          {n:"Barbell Incline Bench Press - Medium Grip",s:3,r:"10",rest:"60s",m:"compound",muscle:"chest",note:"Upper chest. Still superset if energy allows."},
+          {n:"Pullups",s:3,r:"8–10",rest:"60s",m:"compound",muscle:"lats",note:"Paired with incline. Vertical pull."},
+          {n:"Cable Crossover",s:3,r:"15",rest:"60s",m:"isolation",muscle:"chest",note:"Chest isolation finisher."},
+          {n:"Elevated Cable Rows",s:3,r:"15",rest:"60s",m:"compound",muscle:"lats, middle back",note:"Mid-back finisher. Horizontal cable pull."},
+          {n:"Dumbbell Flyes",s:3,r:"12",rest:"45s",m:"isolation",muscle:"chest",note:"Maximum pec stretch. Arms wide, slight elbow bend."},
+        ]
+      },
+      {
+        id:"bi_tri", name:"Biceps + triceps", badge:"Arms superset",
+        muscles:["biceps","triceps"], goal:"hypertrophy",
+        why:"Classic arm day. Bicep curl and tricep extension are perfect antagonist pairs — curling doesn't fatigue the triceps and vice versa. Results in maximum arm pump and volume per session.",
+        sets_total:26, duration:"50–60 min",
+        exercises:[
+          {n:"Barbell Curl",s:4,r:"8",rest:"60s",m:"isolation",muscle:"biceps",note:"Heavy curls first. Supinate at top. No momentum."},
+          {n:"EZ-Bar Skullcrusher",s:4,r:"10",rest:"60s",m:"isolation",muscle:"triceps",note:"Superset with curls. Elbows in. Long head stretch."},
+          {n:"Preacher Curl",s:3,r:"12",rest:"60s",m:"isolation",muscle:"biceps",note:"Short head. Full ROM. Squeeze at top."},
+          {n:"Close-Grip Barbell Bench Press",s:3,r:"10",rest:"60s",m:"compound",muscle:"triceps",note:"Heavy tricep compound. Best mass builder for arms."},
+          {n:"Hammer Curls",s:3,r:"12",rest:"60s",m:"isolation",muscle:"biceps",note:"Brachialis. Neutral grip. Alternating or bilateral."},
+          {n:"Triceps Pushdown - Rope Attachment",s:3,r:"15",rest:"45s",m:"isolation",muscle:"triceps",note:"Lateral and medial head. Full extension at bottom."},
+          {n:"Concentration Curls",s:3,r:"15",rest:"45s",m:"isolation",muscle:"biceps",note:"Peak contraction finisher. Supinate hard at top."},
+        ]
+      },
+    ]
+  },
+
+  3: {
+    desc: "Three muscle groups per day — the optimal balance between frequency and volume. Hit more muscles per session, train 3–4 days per week, and recover fully. The combinations below are scientifically selected so each group complements the others without excess fatigue on synergist muscles before they're needed.",
+    pairs: [
+      {
+        id:"chest_shoulder_tri", name:"Chest + shoulders + triceps", badge:"Push day",
+        muscles:["chest","shoulders","triceps"], goal:"hypertrophy",
+        why:"The classic push day. All three are involved in pressing — chest is primary, triceps are secondary, shoulders are tertiary in bench, primary in OHP. Training them together maximises pressing strength and muscle overlap.",
+        sets_total:24, duration:"65–75 min",
+        exercises:[
+          {n:"Barbell Bench Press - Medium Grip",s:4,r:"8",rest:"2 min",m:"compound",muscle:"chest",note:"Lead compound. Chest primary, triceps + anterior delt secondary."},
+          {n:"Barbell Shoulder Press",s:4,r:"8",rest:"2 min",m:"compound",muscle:"shoulders",note:"Shoulder primary compound. Triceps now secondary here."},
+          {n:"Barbell Incline Bench Press - Medium Grip",s:3,r:"10",rest:"90s",m:"compound",muscle:"chest",note:"Upper chest. All three groups still active."},
+          {n:"Seated Side Lateral Raise",s:4,r:"15–20",rest:"60s",m:"isolation",muscle:"shoulders",note:"Medial delt isolation. Not fatiguing to chest or triceps."},
+          {n:"Cable Crossover",s:3,r:"15",rest:"60s",m:"isolation",muscle:"chest",note:"Chest isolation. Triceps barely involved."},
+          {n:"EZ-Bar Skullcrusher",s:3,r:"12",rest:"60s",m:"isolation",muscle:"triceps",note:"Tricep isolation. Long head stretch."},
+          {n:"Triceps Pushdown - V-Bar Attachment",s:3,r:"15",rest:"45s",m:"isolation",muscle:"triceps",note:"Finisher. Full tricep pump."},
+        ]
+      },
+      {
+        id:"back_bi_rear", name:"Back + biceps + rear delts", badge:"Pull day",
+        muscles:["lats","middle back","biceps","shoulders"], goal:"hypertrophy",
+        why:"The perfect pull day. Back vertical + horizontal pulls, bicep curls, and rear delt work all use the same elbow flexion / shoulder extension pattern. Zero wasted effort — every set builds on the last.",
+        sets_total:26, duration:"65–75 min",
+        exercises:[
+          {n:"Pullups",s:4,r:"8",rest:"2 min",m:"compound",muscle:"lats",note:"Vertical pull. Full dead hang. Elbows to hips. Biceps assist."},
+          {n:"Bent Over Barbell Row",s:4,r:"8",rest:"2 min",m:"compound",muscle:"middle back",note:"Horizontal pull. Overhand grip. All back muscles loaded."},
+          {n:"One-Arm Dumbbell Row",s:3,r:"12",rest:"90s",m:"compound",muscle:"middle back, lats",note:"Unilateral. Heavier than you think. Let elbow lead."},
+          {n:"Face Pull",s:3,r:"20",rest:"60s",m:"compound",muscle:"shoulders (rear)",note:"Posterior delt isolation in pull session. Perfect placement."},
+          {n:"Elevated Cable Rows",s:3,r:"15",rest:"60s",m:"compound",muscle:"lats",note:"Mid-back finisher. Transition to arms."},
+          {n:"Barbell Curl",s:3,r:"10",rest:"90s",m:"isolation",muscle:"biceps",note:"Heavy curls after back. Arms already activated, need less warm-up."},
+          {n:"Hammer Curls",s:3,r:"12",rest:"60s",m:"isolation",muscle:"biceps",note:"Brachialis. Neutral grip. Full ROM."},
+          {n:"Preacher Curl",s:3,r:"15",rest:"45s",m:"isolation",muscle:"biceps",note:"Short head. Squeeze and peak contraction finisher."},
+        ]
+      },
+      {
+        id:"legs_glutes_calves", name:"Quads + glutes + calves", badge:"Leg day complete",
+        muscles:["quadriceps","glutes","calves"], goal:"hypertrophy + fat_loss",
+        why:"Complete lower body anterior chain — quads dominate, glutes are the powerful hip extensors, and calves often get neglected. This combination gives a thorough lower body stimulus without redundancy.",
+        sets_total:26, duration:"70–85 min",
+        exercises:[
+          {n:"Barbell Squat",s:5,r:"8–10",rest:"2 min",m:"compound",muscle:"quadriceps, glutes",note:"Primary compound. Quad and glute dominant. Belt at 80%+ 1RM."},
+          {n:"Barbell Lunge",s:4,r:"12",rest:"90s",m:"compound",muscle:"quadriceps, glutes",note:"Unilateral. Long stride = more glute. Short stride = more quad."},
+          {n:"Barbell Hip Thrust",s:4,r:"12",rest:"90s",m:"compound",muscle:"glutes",note:"Peak glute contraction. Full extension. 1s hold at top."},
+          {n:"Front Squat (Clean Grip)",s:3,r:"10",rest:"90s",m:"compound",muscle:"quadriceps",note:"Quad finisher. Upright torso shifts load forward."},
+          {n:"Barbell Glute Bridge",s:3,r:"15",rest:"60s",m:"compound",muscle:"glutes",note:"Shorter ROM than hip thrust. Pure glute squeeze."},
+          {n:"Standing Calf Raises",s:4,r:"20",rest:"60s",m:"isolation",muscle:"calves",note:"Gastrocnemius. Full stretch at bottom. Don't bounce."},
+          {n:"Seated Calf Raise",s:4,r:"15",rest:"60s",m:"isolation",muscle:"calves",note:"Soleus (knee bent). Different head to standing. Both needed."},
+        ]
+      },
+      {
+        id:"ham_back_abs", name:"Hamstrings + lower back + abs", badge:"Posterior + core",
+        muscles:["hamstrings","lower back","abdominals"], goal:"strength + fat_loss",
+        why:"The posterior chain and core work together in every compound lift. Strengthening these together builds the foundation for all other lifts — a strong posterior chain and core is the most effective injury prevention protocol.",
+        sets_total:22, duration:"60–70 min",
+        exercises:[
+          {n:"Barbell Deadlift",s:4,r:"5",rest:"3 min",m:"compound",muscle:"lower back, hamstrings",note:"T1 pull. The definitive posterior chain builder."},
+          {n:"Romanian Deadlift",s:4,r:"10",rest:"90s",m:"compound",muscle:"hamstrings, lower back",note:"Stretch-based hamstring. Bar drags down legs."},
+          {n:"Good Morning",s:3,r:"12",rest:"90s",m:"compound",muscle:"lower back, hamstrings",note:"Hip hinge with bar on upper back. Excellent erector + hamstring developer."},
+          {n:"Hyperextensions (Back Extensions)",s:3,r:"15",rest:"60s",m:"compound",muscle:"lower back",note:"Erector spinae isolation. Bodyweight first, hold plate when easy."},
+          {n:"Cable Crunch",s:4,r:"15",rest:"60s",m:"isolation",muscle:"abdominals",note:"Weighted ab work. Round spine fully. Glutes off heels."},
+          {n:"Hanging Leg Raise",s:4,r:"15",rest:"60s",m:"compound",muscle:"abdominals",note:"Posterior pelvic tilt at top. Full ROM from dead hang."},
+        ]
+      },
+      {
+        id:"full_upper_push_pull", name:"Chest + back + shoulders", badge:"Full upper body",
+        muscles:["chest","lats","middle back","shoulders"], goal:"fat_loss + general",
+        why:"One day hits all upper body major groups. Chest-back antagonist supersets keep rest low and caloric burn high. Best for fat loss or maintenance phases where fewer training days are available.",
+        sets_total:24, duration:"60–75 min",
+        exercises:[
+          {n:"Barbell Bench Press - Medium Grip",s:4,r:"10",rest:"60s",m:"compound",muscle:"chest",note:"Superset A1. Rest 60s then immediately do the next exercise."},
+          {n:"Bent Over Barbell Row",s:4,r:"10",rest:"60s",m:"compound",muscle:"middle back",note:"Superset A2. Antagonist pair — zero wasted rest time."},
+          {n:"Barbell Shoulder Press",s:4,r:"10",rest:"90s",m:"compound",muscle:"shoulders",note:"Shoulder compound. All pressing muscles involved."},
+          {n:"Pullups",s:3,r:"8–10",rest:"60s",m:"compound",muscle:"lats",note:"Vertical pull. Pairs with shoulder press as B2 superset."},
+          {n:"Barbell Incline Bench Press - Medium Grip",s:3,r:"12",rest:"60s",m:"compound",muscle:"chest",note:"Upper chest. Maintain tension."},
+          {n:"Face Pull",s:3,r:"20",rest:"45s",m:"compound",muscle:"shoulders",note:"Posterior delt health. External rotation."},
+          {n:"Cable Crossover",s:3,r:"15",rest:"45s",m:"isolation",muscle:"chest",note:"Chest finisher. Constant tension."},
+        ]
+      },
+      {
+        id:"arms_shoulders_chest", name:"Arms + shoulders + chest", badge:"Beach muscles",
+        muscles:["biceps","triceps","shoulders","chest"], goal:"hypertrophy",
+        why:"The 'beach muscles' protocol — everything visible from the front. High volume aesthetics day. Great for advanced trainees who train legs and back on other days and want maximum upper body pump and detail.",
+        sets_total:28, duration:"65–80 min",
+        exercises:[
+          {n:"Barbell Shoulder Press",s:4,r:"8",rest:"2 min",m:"compound",muscle:"shoulders",note:"Lead with the largest muscle group — shoulders."},
+          {n:"Barbell Bench Press - Medium Grip",s:4,r:"8",rest:"90s",m:"compound",muscle:"chest",note:"Chest compound while fresh."},
+          {n:"Arnold Dumbbell Press",s:3,r:"10",rest:"90s",m:"compound",muscle:"shoulders",note:"3D shoulder development. Rotation hits all heads."},
+          {n:"Seated Side Lateral Raise",s:4,r:"15–20",rest:"60s",m:"isolation",muscle:"shoulders",note:"Lateral head volume. The width builder."},
+          {n:"Cable Crossover",s:3,r:"15",rest:"60s",m:"isolation",muscle:"chest",note:"Chest isolation with constant tension."},
+          {n:"Barbell Curl",s:3,r:"10",rest:"60s",m:"isolation",muscle:"biceps",note:"Heavy curls. Arms are fresh enough for good loads here."},
+          {n:"EZ-Bar Skullcrusher",s:3,r:"12",rest:"60s",m:"isolation",muscle:"triceps",note:"Tricep long head. Elbows fixed. Slow negative."},
+          {n:"Hammer Curls",s:3,r:"15",rest:"45s",m:"isolation",muscle:"biceps",note:"Brachialis. Neutral grip. Both arms simultaneously."},
+          {n:"Triceps Pushdown - Rope Attachment",s:3,r:"15",rest:"45s",m:"isolation",muscle:"triceps",note:"Lateral head finisher. Spread rope at bottom."},
+        ]
+      },
+    ]
+  }
+};
+
+let curTier = 1, selPair = null;
+
+function setTier(n, el) {
+  curTier = n; selPair = null;
+  document.querySelectorAll('.tier-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function render() {
+  const tier = TIERS[curTier];
+  document.getElementById('tier-desc').textContent = tier.desc;
+  const grid = document.getElementById('pairs-grid');
+  grid.innerHTML = tier.pairs.map(p => `
+    <div class="pair-card ${selPair===p.id?'selected':''}" onclick="selectPair('${p.id}')">
+      <span class="pair-badge">${p.badge}</span>
+      <div class="pair-name">${p.name}</div>
+      <div class="pair-muscles">${p.muscles.join(' · ')}</div>
+      <div class="pair-why">${p.why}</div>
+    </div>`).join('');
+
+  const rw = document.getElementById('routine-wrap');
+  const ab = document.getElementById('action-bar');
+  const tip = document.getElementById('tip');
+  if (!selPair) {
+    rw.classList.add('hidden'); ab.classList.add('hidden'); tip.classList.add('hidden');
+    return;
+  }
+  const pair = tier.pairs.find(p => p.id === selPair);
+  if (!pair) return;
+
+  const totalSets = pair.exercises.reduce((s,e) => s+e.s, 0);
+
+  rw.classList.remove('hidden');
+  ab.classList.remove('hidden');
+  tip.classList.remove('hidden');
+
+  const goalColor = {hypertrophy:'var(--color-text-info)',strength:'var(--color-text-warning)','fat_loss + hypertrophy':'var(--color-text-success)','hypertrophy + fat_loss':'var(--color-text-success)','strength + fat_loss':'var(--color-text-warning)','fat_loss + general':'var(--color-text-success)'}[pair.goal]||'var(--color-text-secondary)';
+
+  let html = `<div class="routine-hdr">
+    <div class="routine-title">${pair.name}</div>
+    <div class="routine-sub">${pair.why}</div>
+    <div class="stats-row">
+      <span class="stat"><b>${pair.exercises.length}</b> exercises</span>
+      <span class="stat"><b>${totalSets}</b> total sets</span>
+      <span class="stat"><b>${pair.duration}</b></span>
+      <span class="stat">Goal: <b style="color:${goalColor}">${pair.goal.replace(/_/g,' ')}</b></span>
+    </div>
+  </div>`;
+
+  const compound = pair.exercises.filter(e => e.m==='compound');
+  const isolation = pair.exercises.filter(e => e.m==='isolation');
+
+  const renderSection = (title, exs) => {
+    if(!exs.length) return '';
+    let s = `<div class="section-hdr">${title} (${exs.length})</div>`;
+    s += `<div class="tbl-hdr"><div class="th"></div><div class="th">Exercise</div><div class="th center">Sets</div><div class="th center">Reps</div><div class="th center">Rest</div></div>`;
+    exs.forEach((ex, i) => {
+      s += `<div class="ex-row">
+        <div class="ec idx">${i+1}</div>
+        <div class="ec name-cell">
+          <span class="mbadge ${ex.m==='compound'?'mb-c':'mb-i'}">${ex.m}</span>
+          <span class="ex-name">${ex.n}</span>
+          <span class="ex-muscle">${ex.muscle}</span>
+          ${ex.note?`<span class="ex-note">${ex.note}</span>`:''}
+        </div>
+        <div class="ec center">${ex.s}</div>
+        <div class="ec center">${ex.r}</div>
+        <div class="ec rest-cell">${ex.rest}</div>
+      </div>`;
+    });
+    return s;
+  };
+
+  html += renderSection('Compound movements', compound);
+  html += renderSection('Isolation exercises', isolation);
+
+  rw.innerHTML = html;
+  tip.textContent = `${totalSets} sets · ${pair.exercises.length} exercises · ${pair.duration}`;
+}
+
+function selectPair(id) {
+  selPair = selPair === id ? null : id;
+  render();
+}
+
+function clearSel() {
+  selPair = null; render();
+}
+
+function exportRoutine() {
+  const tier = TIERS[curTier];
+  const pair = tier.pairs.find(p => p.id === selPair);
+  if (!pair) return;
+  sendPrompt(`Build me a complete weekly training schedule using the "${pair.name}" routine as one of my workout days. I want a ${curTier === 1 ? '5–6 day bro split' : curTier === 2 ? '4-day push/pull split' : '3-day full body or push/pull/legs'} program. Include sets, reps, rest periods, and a week-by-week progressive overload plan for 8 weeks.`);
+}
+
+render();
+</script>

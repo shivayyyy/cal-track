@@ -1,0 +1,64 @@
+// Exercise Database — Separate Prisma Schema
+// PostgreSQL connection URL for the exercise-only database
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/exercise-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("EXERCISE_DATABASE_URL")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Exercises (Master Library) — Standalone DB
+// ────────────────────────────────────────────────────────────────────────────
+model Exercise {
+  id   String @id @default(uuid()) @db.Uuid
+  slug String @unique // original id from free-exercise-db (e.g. "Barbell_Curl")
+
+  name        String
+  nameAliases String[] @default([]) @map("name_aliases")
+
+  // Muscle targeting (mapped from primaryMuscles / secondaryMuscles)
+  musclesPrimary   String[] @map("muscles_primary")
+  musclesSecondary String[] @default([]) @map("muscles_secondary")
+
+  // Classification
+  category          String // strength | stretching | plyometrics | strongman | cardio | olympic_weightlifting | powerlifting
+  movementPattern   String   @map("movement_pattern") // push_horizontal | push_vertical | pull_horizontal | pull_vertical | squat | hinge | carry | core | isolation | mobility
+  force             String? // push | pull | static
+  mechanic          String? // compound | isolation
+  equipmentRequired String[] @map("equipment_required") // mapped from equipment field
+  isCompound        Boolean  @default(true) @map("is_compound")
+  isBilateral       Boolean  @default(true) @map("is_bilateral")
+
+  // Scoring (1–5)
+  difficulty       Int @db.SmallInt
+  skillRequirement Int @map("skill_requirement") @db.SmallInt
+  fatigueCost      Int @map("fatigue_cost") @db.SmallInt
+
+  // Planning metadata (inferred from level + category + mechanics)
+  suitableForGoals  String[] @default([]) @map("suitable_for_goals") // strength | hypertrophy | fat_loss | general_fitness
+  suitableForLevels String[] @default([]) @map("suitable_for_levels") // beginner | intermediate | advanced
+  typicalRepRange   String?  @map("typical_rep_range") // '3-5' | '6-12' | '12-20' | '30-60s'
+  typicalSetRange   String?  @map("typical_set_range") // '3-5' | '3-4' | '2-3'
+  timePerSetSec     Int      @default(60) @map("time_per_set_sec") @db.SmallInt
+
+  // Content
+  instructions   String[] @default([])
+  formCues       String[] @default([]) @map("form_cues")
+  commonMistakes String[] @default([]) @map("common_mistakes")
+  videoUrl       String?  @map("video_url")
+  thumbnailUrl   String?  @map("thumbnail_url")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([movementPattern], map: "exercises_movement_idx")
+  @@index([difficulty], map: "exercises_difficulty_idx")
+  @@index([fatigueCost], map: "exercises_fatigue_idx")
+  @@index([category], map: "exercises_category_idx")
+  @@map("exercises")
+}

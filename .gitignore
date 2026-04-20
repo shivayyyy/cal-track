@@ -1,0 +1,35 @@
+# Dependencies
+node_modules
+.pnpm-debug.log*
+
+# Build outputs
+dist
+.next
+out
+web-build
+
+# Expo
+.expo
+.expo-shared
+.expo/types
+expo-env.d.ts
+android
+ios
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Turbo
+.turbo
+
+# IDEs
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

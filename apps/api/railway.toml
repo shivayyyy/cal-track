@@ -1,0 +1,13 @@
+# railway.toml — Configuration for direct Nixpacks deployment
+# Railway auto-detects pnpm workspaces.
+
+[build]
+  builder = "nixpacks"
+
+[deploy]
+  # Runs 'pnpm start' from the API directory
+  # Nixpacks will automatically run the 'prestart' script in package.json
+  healthcheckPath = "/health"
+  healthcheckTimeout = 300
+  restartPolicyType = "on_failure"
+  restartPolicyMaxRetries = 3

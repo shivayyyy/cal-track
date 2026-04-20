@@ -1,0 +1,69 @@
+name: EAS Build — Android APK
+
+on:
+  # Trigger manually from the GitHub Actions UI
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Build profile (preview = debug APK, production = release APK)"
+        required: true
+        default: "preview"
+        type: choice
+        options:
+          - preview
+          - production
+
+  # Also trigger automatically when a new version tag is pushed (e.g. v1.2.0)
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 10.14.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup Expo & EAS
+        uses: expo/expo-github-action@v8
+        with:
+          expo-version: latest
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Determine build profile
+        id: profile
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "profile=production" >> $GITHUB_OUTPUT
+          else
+            echo "profile=${{ github.event.inputs.profile }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Build Android APK
+        working-directory: apps/mobile
+        run: eas build --platform android --profile ${{ steps.profile.outputs.profile }} --non-interactive
+        env:
+          EXPO_PUBLIC_API_BASE_URL: ${{ secrets.EXPO_PUBLIC_API_BASE_URL }}
+
+      - name: Output download URL
+        run: |
+          echo "✅ Build complete! Download your APK from the EAS dashboard:"
+          echo "   https://expo.dev/accounts/YOUR_ACCOUNT/projects/mobile/builds"
