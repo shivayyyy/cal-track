@@ -9,6 +9,7 @@ const envSchema = z.object({
 
   // Database
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  EXERCISE_DATABASE_URL: z.string().min(1, 'EXERCISE_DATABASE_URL is required'),
 
   // Redis
   REDIS_CACHE_URL: z.string().min(1, 'REDIS_CACHE_URL is required'),

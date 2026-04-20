@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "nodemon src/index.ts",
+    "db:generate": "pnpm --filter @repo/database db:generate",
+    "prebuild": "pnpm db:generate",
     "build": "tsc",
-    "prestart": "pnpm --filter @repo/database db:migrate:deploy",
+    "prestart": "pnpm --filter @repo/database db:migrate:deploy && npx prisma migrate deploy --schema=../../packages/database/prisma/exercise-schema.prisma",
     "start": "node dist/index.js",
     "lint": "eslint src/**/*.ts"
   },
